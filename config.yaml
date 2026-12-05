@@ -1,0 +1,7 @@
+# 启元 Q1 二次开发项目全局配置
+robot:
+  ip: "10.1.1.100"                     # 实测本机 Q1 为单板 soc0 架构 (10.1.1.100)
+  camera_id: "head_monocular_centra"   # 头部单目中央相机
+  rtsp_url: "rtsp://10.1.1.100:2554/live_head_monocular_centra"
+  tts_domain: "q1_app"
+  default_volume: 30
