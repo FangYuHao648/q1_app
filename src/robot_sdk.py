@@ -203,7 +203,9 @@ class Q1Robot(Node):
             future = client.call_async(request)
             future.add_done_callback(lambda _: done_evt.set())
             if done_evt.wait(timeout=timeout_sec) and future.done():
-                return future.result()
+                result = future.result()
+                if result is not None:
+                    return result
             self.get_logger().warning(f"{srv_name} 调用超时，重试 ({attempt + 1}/{retries})...")
             time.sleep(0.2)
 
@@ -370,9 +372,17 @@ class Q1Robot(Node):
         req = GetMcAction.Request()
         req.request = self._build_common_req()
         resp = self._call_srv(self._get_action_cli, req, "GetMcAction", timeout_sec=3.0)
-        if resp is None or resp.header.code != 0 or not resp.info.action_desc:
+        if resp is None:
             return None
-        return resp.info.action_desc, int(resp.info.status.value)
+        desc = resp.info.action_desc
+        if resp.header.code != 0 or not desc:
+            self.get_logger().error(
+                "GetMcAction 返回无效: "
+                f"code={resp.header.code} desc={desc!r} "
+                f"value={resp.info.current_action.value}"
+            )
+            return None
+        return desc, int(resp.info.status.value)
 
     def _set_mc_action(self, action_desc: str) -> bool:
         """按动作名切换运控模式。action.value 留 0，让机器人按 action_desc 匹配。"""
@@ -449,6 +459,9 @@ class Q1Robot(Node):
                 ("STAND_UP", "BIPED_WALK_RUN"),
             )
         elif desc == "BIPED_GROUND_POSE":
+            steps = (("STAND_UP", "BIPED_WALK_RUN"),)
+        elif desc == "PASSIVE_DEFAULT":
+            # 零力矩急停可直接进入站起，站起结束后机器人自己切到走跑模式。
             steps = (("STAND_UP", "BIPED_WALK_RUN"),)
         elif desc == "STAND_UP":
             steps = ((None, "BIPED_WALK_RUN"),)

@@ -49,7 +49,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="启元 Q1 二次开发主程序")
     parser.add_argument("--check", action="store_true", help="只读自检环境与真机连接状态")
     parser.add_argument("--greet", action="store_true", help="执行一次声光表情打招呼演示")
-    parser.add_argument("--text", type=str, default="你好，我是学生", help="打招呼播报的台词")
+    parser.add_argument("--text", type=str, default="你好，我是小学生", help="打招呼播报的台词")
     parser.add_argument("--snap", action="store_true", help="从头部相机抓拍一张照片")
     parser.add_argument("--interact", action="store_true", help="启动摸头与语音持续互动技能")
     parser.add_argument("--stand", action="store_true", help="从折叠收储起立，会驱动全身电机")
